@@ -13,3 +13,12 @@ flux_jump = k_a * grad(Ta, x_if) - k_b * grad(Tb, x_if)
 bc = net_a(x_bc) - T_bc
 return (r_a.pow(2).mean() + r_b.pow(2).mean()
 + 10 * (Ta - Tb).pow(2).me
+
+#Core snippet: training schedule
+opt = torch.optim.Adam(params, lr=1e-3)
+for it in range(20000): # robust early progress
+opt.zero_grad(); loss = pinn_loss(...); loss.backward(); opt.step()
+lbfgs = torch.optim.LBFGS(params, max_iter=5000, line_search_fn="strong_wolfe")
+def closure():
+lbfgs.zero_grad(); l = pinn_loss(...); l.backward(); return l
+lbfgs.step(closure) # sharp final refinement
